@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink - Blood Donor Network</title>
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=geometry,places"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap');
+        
+        :root {
+            --blood-red: #C41E3A;
+            --deep-red: #8B0000;
+            --cream: #FFF8F0;
+            --warm-white: #FFFBF7;
+            --charcoal: #2C2C2C;
+            --soft-gray: #E8E3DC;
+            --sage: #8FA998;
+            --gold: #D4AF37;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background: var(--warm-white);
+            padding: 2rem 0;
+            border-bottom: 3px solid var(--blood-red);
+            box-shadow: 0 4px 20px rgba(196, 30, 58, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--blood-red);
+            letter-spacing: -1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .logo::before {
+            content: '❤';
+        }
+        
+        nav {
+            display: flex;
+            gap: 2.5rem;
+        }
+        
+        nav button {
+            background: none;
+            border: none;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--charcoal);
+            cursor: pointer;
+            padding: 0.5rem 0;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        nav button::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--blood-red);
+            transition: width 0.3s ease;
+        }
+        
+        nav button:hover {
+            color: var(--blood-red);
+        }
+        
+        nav button:hover::after,
+        nav button.active::after {
+            width: 100%;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 5rem 0;
+        }
+        
+        .hero h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--deep-red);
+            margin-bottom: 1rem;
+            line-height: 1.1;
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--charcoal);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            opacity: 0.85;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .card {
+            background: var(--warm-white);
+            border-radius: 16px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--soft-gray);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            will-change: transform;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 35px rgba(196, 30, 58, 0.1);
+        }
+        
+        .card h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2rem;
+            color: var(--deep-red);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--charcoal);
+            font-size: 0.95rem;
+        }
+        
+        input, select, textarea {
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--soft-gray);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--warm-white);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--blood-red);
+            box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--blood-red);
+            color: white;
+            box-shadow: 0 4px 15px rgba(196, 30, 58, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: var(--deep-red);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(196, 30, 58, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--sage);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #7a9486;
+            transform: translateY(-2px);
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .search-bar input,
+        .search-bar select {
+            flex: 1;
+        }
+        
+        .donor-list, .request-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .donor-card, .request-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--blood-red);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            will-change: transform;
+        }
+        
+        .donor-card:hover, .request-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transform: translateX(2px);
+        }
+        
+        .blood-type {
+            font-family: 'Crimson Pro', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--blood-red);
+            background: var(--cream);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--blood-red);
+        }
+        
+        .donor-info h3, .request-info h3 {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.5rem;
+            color: var(--charcoal);
+            margin-bottom: 0.5rem;
+        }
+        
+        .donor-details, .request-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.95rem;
+            color: #666;
+        }
+        
+        .donor-details span, .request-details span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-urgent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--blood-red), var(--deep-red));
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(196, 30, 58, 0.2);
+        }
+        
+        .stat-number {
+            font-family: 'Crimson Pro', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+        
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        
+        footer {
+            background: var(--charcoal);
+            color: var(--cream);
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 4rem;
+        }
+        
+        /* Map Styles */
+        .map-container {
+            height: 500px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 2px solid var(--soft-gray);
+        }
+        
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+        
+        .location-input-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: flex-end;
+        }
+        
+        .location-input-container .form-group {
+            flex: 1;
+        }
+        
+        .distance-badge {
+            background: var(--sage);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        .sort-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .sort-btn {
+            padding: 0.5rem 1.25rem;
+            border: 2px solid var(--soft-gray);
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .sort-btn:hover {
+            border-color: var(--blood-red);
+            color: var(--blood-red);
+        }
+        
+        .sort-btn.active {
+            background: var(--blood-red);
+            color: white;
+            border-color: var(--blood-red);
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .donor-card, .request-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .blood-type {
+                margin: 0 auto;
+            }
+            
+            .map-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">LifeLink</div>
+                <nav>
+                    <button class="nav-btn active" data-section="home">Home</button>
+                    <button class="nav-btn" data-section="register-donor">Register as Donor</button>
+                    <button class="nav-btn" data-section="request-blood">Request Blood</button>
+                    <button class="nav-btn" data-section="find-donors">Find Donors</button>
+                    <button class="nav-btn" data-section="guidelines">Guidelines</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <h1>Save Lives in Your Locality</h1>
+                <p>Connect blood donors with those in need. Every donation can save up to three lives.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number" id="total-donors">0</span>
+                    <span class="stat-label">Registered Donors</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="total-requests">0</span>
+                    <span class="stat-label">Active Requests</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="lives-saved">0</span>
+                    <span class="stat-label">Lives Saved</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📍 Recent Urgent Requests</h2>
+                <div id="urgent-requests" class="request-list"></div>
+            </div>
+        </section>
+
+        <!-- Register Donor Section -->
+        <section id="register-donor" class="section">
+            <div class="card">
+                <h2>🩸 Register as Blood Donor</h2>
+                <div id="donor-alert"></div>
+                <form id="donor-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="donor-name">Full Name *</label>
+                            <input type="text" id="donor-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donor-age">Age *</label>
+                            <input type="number" id="donor-age" min="18" max="65" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donor-blood">Blood Type *</label>
+                            <select id="donor-blood" required>
+                                <option value="">Select Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="donor-phone">Phone Number *</label>
+                            <input type="tel" id="donor-phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donor-email">Email</label>
+                            <input type="email" id="donor-email">
+                        </div>
+                        <div class="form-group">
+                            <label for="donor-locality">Locality *</label>
+                            <input type="text" id="donor-locality" placeholder="e.g., Kanayannur" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donor-city">City *</label>
+                            <input type="text" id="donor-city" placeholder="e.g., Kochi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="donor-pincode">Pincode *</label>
+                            <input type="text" id="donor-pincode" required>
+                        </div>
+                    </div>
+                    <div class="location-input-container">
+                        <div class="form-group">
+                            <label for="donor-address">Full Address (for map location) *</label>
+                            <input type="text" id="donor-address" placeholder="Enter your complete address" required>
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="getLocationFromAddress('donor')">📍 Get Location</button>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="donor-latitude">Latitude (auto-filled)</label>
+                            <input type="text" id="donor-latitude" readonly placeholder="Will be auto-filled">
+                        </div>
+                        <div class="form-group">
+                            <label for="donor-longitude">Longitude (auto-filled)</label>
+                            <input type="text" id="donor-longitude" readonly placeholder="Will be auto-filled">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="donor-notes">Additional Information</label>
+                        <textarea id="donor-notes" placeholder="Last donation date, medical conditions, availability, etc."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Register as Donor ❤️</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Request Blood Section -->
+        <section id="request-blood" class="section">
+            <div class="card">
+                <h2>🆘 Request Blood</h2>
+                <div id="request-alert"></div>
+                <form id="request-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="patient-name">Patient Name *</label>
+                            <input type="text" id="patient-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patient-age">Patient Age *</label>
+                            <input type="number" id="patient-age" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="required-blood">Required Blood Type *</label>
+                            <select id="required-blood" required>
+                                <option value="">Select Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="units-needed">Units Needed *</label>
+                            <input type="number" id="units-needed" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-name">Contact Person *</label>
+                            <input type="text" id="contact-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-phone">Contact Phone *</label>
+                            <input type="tel" id="contact-phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="hospital-name">Hospital Name *</label>
+                            <input type="text" id="hospital-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="hospital-locality">Hospital Locality *</label>
+                            <input type="text" id="hospital-locality" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="urgency">Urgency Level *</label>
+                            <select id="urgency" required>
+                                <option value="">Select Urgency</option>
+                                <option value="critical">Critical (Within 24 hours)</option>
+                                <option value="urgent">Urgent (Within 48 hours)</option>
+                                <option value="moderate">Moderate (Within a week)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="required-date">Required By Date *</label>
+                            <input type="date" id="required-date" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="request-notes">Additional Details</label>
+                        <textarea id="request-notes" placeholder="Medical condition, specific requirements, etc."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Request 🆘</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Find Donors Section -->
+        <section id="find-donors" class="section">
+            <div class="card">
+                <h2>🔍 Find Blood Donors</h2>
+                
+                <div class="location-input-container">
+                    <div class="form-group">
+                        <label for="user-location">Your Location (to find nearest donors)</label>
+                        <input type="text" id="user-location" placeholder="Enter your address or hospital location">
+                    </div>
+                    <button class="btn btn-secondary" onclick="getUserLocation()">📍 Use My Location</button>
+                    <button class="btn btn-secondary" onclick="getLocationFromAddress('user')">🔍 Search Address</button>
+                </div>
+                
+                <div class="sort-controls">
+                    <button class="sort-btn active" onclick="setSortMode('nearest')" id="sort-nearest">🗺️ Sort by Nearest</button>
+                    <button class="sort-btn" onclick="setSortMode('bloodtype')" id="sort-bloodtype">🩸 Sort by Blood Type</button>
+                    <button class="sort-btn" onclick="setSortMode('recent')" id="sort-recent">📅 Most Recent</button>
+                </div>
+                
+                <div class="map-container">
+                    <div id="map"></div>
+                </div>
+                
+                <div class="search-bar">
+                    <select id="search-blood-type">
+                        <option value="">All Blood Types</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                    <input type="text" id="search-locality" placeholder="Search by locality...">
+                    <button class="btn btn-secondary" onclick="searchDonors()">Search 🔍</button>
+                </div>
+                <div id="donors-list" class="donor-list"></div>
+            </div>
+
+            <div class="card">
+                <h2>📋 Blood Requests</h2>
+                <div class="search-bar">
+                    <select id="filter-blood-type">
+                        <option value="">All Blood Types</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                    <select id="filter-urgency">
+                        <option value="">All Urgency Levels</option>
+                        <option value="critical">Critical</option>
+                        <option value="urgent">Urgent</option>
+                        <option value="moderate">Moderate</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="filterRequests()">Filter 🔍</button>
+                </div>
+                <div id="requests-list" class="request-list"></div>
+            </div>
+        </section>
+
+        <!-- Guidelines Section -->
+        <section id="guidelines" class="section">
+            <div class="card">
+                <h2>📖 Blood Donation Guidelines</h2>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-family: 'Crimson Pro', serif; font-size: 1.5rem; color: var(--deep-red); margin-bottom: 1rem;">Who Can Donate Blood?</h3>
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p style="margin-bottom: 0.75rem;"><strong>✓ Age:</strong> Between 18 and 65 years old</p>
+                        <p style="margin-bottom: 0.75rem;"><strong>✓ Weight:</strong> Minimum 50 kg (110 lbs)</p>
+                        <p style="margin-bottom: 0.75rem;"><strong>✓ Health:</strong> Generally in good health</p>
+                        <p style="margin-bottom: 0.75rem;"><strong>✓ Hemoglobin:</strong> Minimum 12.5 g/dL</p>
+                        <p style="margin-bottom: 0;"><strong>✓ Blood Pressure:</strong> 120/80 to 140/90 mmHg (normal range)</p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-family: 'Crimson Pro', serif; font-size: 1.5rem; color: var(--deep-red); margin-bottom: 1rem;">Who Should NOT Donate?</h3>
+                    <div style="background: #fff8f8; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--blood-red);">
+                        <p style="margin-bottom: 0.75rem;">✗ Those with cold, flu, or any infection</p>
+                        <p style="margin-bottom: 0.75rem;">✗ Pregnant or breastfeeding women</p>
+                        <p style="margin-bottom: 0.75rem;">✗ People with chronic conditions (diabetes, heart disease, cancer)</p>
+                        <p style="margin-bottom: 0.75rem;">✗ Those who have had recent surgery or dental procedures (within 6 months)</p>
+                        <p style="margin-bottom: 0.75rem;">✗ Anyone with HIV, Hepatitis B/C, or other blood-borne diseases</p>
+                        <p style="margin-bottom: 0.75rem;">✗ Recent tattoo or piercing (within 6-12 months)</p>
+                        <p style="margin-bottom: 0;">✗ Those who consumed alcohol in the last 24 hours</p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-family: 'Crimson Pro', serif; font-size: 1.5rem; color: var(--deep-red); margin-bottom: 1rem;">Before Donating</h3>
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px;">
+                        <p style="margin-bottom: 0.75rem;">🍽️ <strong>Eat well:</strong> Have a healthy meal 2-3 hours before donation</p>
+                        <p style="margin-bottom: 0.75rem;">💧 <strong>Stay hydrated:</strong> Drink plenty of water and fluids</p>
+                        <p style="margin-bottom: 0.75rem;">😴 <strong>Get rest:</strong> Ensure you had adequate sleep the night before</p>
+                        <p style="margin-bottom: 0.75rem;">🚫 <strong>Avoid fatty foods:</strong> Don't consume fatty meals before donation</p>
+                        <p style="margin-bottom: 0;">📋 <strong>Bring ID:</strong> Carry a valid photo identification</p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-family: 'Crimson Pro', serif; font-size: 1.5rem; color: var(--deep-red); margin-bottom: 1rem;">After Donating</h3>
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px;">
+                        <p style="margin-bottom: 0.75rem;">🪑 <strong>Rest:</strong> Sit and relax for 10-15 minutes after donation</p>
+                        <p style="margin-bottom: 0.75rem;">🥤 <strong>Hydrate:</strong> Drink plenty of fluids (water, juice) for the next 24 hours</p>
+                        <p style="margin-bottom: 0.75rem;">🍊 <strong>Eat:</strong> Have a snack or light meal after donation</p>
+                        <p style="margin-bottom: 0.75rem;">💪 <strong>Avoid strain:</strong> No heavy lifting or strenuous exercise for 24 hours</p>
+                        <p style="margin-bottom: 0.75rem;">🩹 <strong>Keep bandage on:</strong> Leave the bandage on for at least 4 hours</p>
+                        <p style="margin-bottom: 0;">⚠️ <strong>If you feel dizzy:</strong> Sit down immediately and inform staff</p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-family: 'Crimson Pro', serif; font-size: 1.5rem; color: var(--deep-red); margin-bottom: 1rem;">Donation Frequency</h3>
+                    <div style="background: white; padding: 1.5rem; border-radius: 8px;">
+                        <p style="margin-bottom: 0.75rem;">🩸 <strong>Whole Blood:</strong> Every 3 months (12 weeks)</p>
+                        <p style="margin-bottom: 0.75rem;">🔴 <strong>Red Blood Cells:</strong> Every 6 months</p>
+                        <p style="margin-bottom: 0.75rem;">🟡 <strong>Platelets:</strong> Every 2 weeks</p>
+                        <p style="margin-bottom: 0;">🔵 <strong>Plasma:</strong> Every 4 weeks</p>
+                    </div>
+                </div>
+
+                <div style="background: linear-gradient(135deg, var(--blood-red), var(--deep-red)); color: white; padding: 2rem; border-radius: 12px; text-align: center;">
+                    <h3 style="font-family: 'Crimson Pro', serif; font-size: 1.75rem; margin-bottom: 1rem;">Benefits of Donating Blood</h3>
+                    <p style="margin-bottom: 0.75rem; font-size: 1.05rem;">❤️ Save up to 3 lives with one donation</p>
+                    <p style="margin-bottom: 0.75rem; font-size: 1.05rem;">🩺 Free health screening and blood testing</p>
+                    <p style="margin-bottom: 0.75rem; font-size: 1.05rem;">🫀 Reduces risk of heart disease</p>
+                    <p style="margin-bottom: 0.75rem; font-size: 1.05rem;">🔄 Helps your body produce fresh blood cells</p>
+                    <p style="font-size: 1.05rem;">😊 The satisfaction of helping others in need</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 LifeLink Blood Donor Network. Saving lives together, one donation at a time.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data Storage
+        let donors = JSON.parse(localStorage.getItem('bloodDonors')) || [];
+        let requests = JSON.parse(localStorage.getItem('bloodRequests')) || [];
+        let userLocation = null;
+        let map = null;
+        let markers = [];
+        let sortMode = 'nearest';
+
+        // Initialize Map
+        function initMap() {
+            // Default to India center
+            const defaultCenter = { lat: 20.5937, lng: 78.9629 };
+            
+            map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 6,
+                center: defaultCenter,
+                styles: [
+                    {
+                        featureType: 'poi',
+                        elementType: 'labels',
+                        stylers: [{ visibility: 'off' }]
+                    }
+                ]
+            });
+        }
+
+        // Get user's current location
+        function getUserLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        
+                        document.getElementById('user-location').value = `${userLocation.lat.toFixed(6)}, ${userLocation.lng.toFixed(6)}`;
+                        
+                        // Center map on user location
+                        map.setCenter(userLocation);
+                        map.setZoom(12);
+                        
+                        // Add marker for user
+                        new google.maps.Marker({
+                            position: userLocation,
+                            map: map,
+                            title: 'Your Location',
+                            icon: {
+                                url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+                            }
+                        });
+                        
+                        showAlert('donor-alert', 'Location detected! Showing nearest donors.', 'success');
+                        displayDonors();
+                    },
+                    (error) => {
+                        alert('Unable to get your location. Please enter your address manually.');
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by your browser.');
+            }
+        }
+
+        // Convert address to coordinates
+        function getLocationFromAddress(type) {
+            const geocoder = new google.maps.Geocoder();
+            let address;
+            
+            if (type === 'donor') {
+                address = document.getElementById('donor-address').value;
+            } else {
+                address = document.getElementById('user-location').value;
+            }
+            
+            if (!address) {
+                alert('Please enter an address first.');
+                return;
+            }
+            
+            geocoder.geocode({ address: address }, (results, status) => {
+                if (status === 'OK') {
+                    const location = results[0].geometry.location;
+                    
+                    if (type === 'donor') {
+                        document.getElementById('donor-latitude').value = location.lat();
+                        document.getElementById('donor-longitude').value = location.lng();
+                        alert('Location found! Coordinates filled automatically.');
+                    } else {
+                        userLocation = {
+                            lat: location.lat(),
+                            lng: location.lng()
+                        };
+                        
+                        map.setCenter(userLocation);
+                        map.setZoom(12);
+                        
+                        new google.maps.Marker({
+                            position: userLocation,
+                            map: map,
+                            title: 'Your Location',
+                            icon: {
+                                url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+                            }
+                        });
+                        
+                        displayDonors();
+                    }
+                } else {
+                    alert('Location not found. Please check the address and try again.');
+                }
+            });
+        }
+
+        // Calculate distance between two coordinates (in km)
+        function calculateDistance(lat1, lng1, lat2, lng2) {
+            const R = 6371; // Earth's radius in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                     Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                     Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        // Set sort mode
+        function setSortMode(mode) {
+            sortMode = mode;
+            document.querySelectorAll('.sort-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('sort-' + mode).classList.add('active');
+            displayDonors();
+        }
+
+        // Update markers on map
+        function updateMapMarkers(donorsToShow) {
+            // Clear existing markers
+            markers.forEach(marker => marker.setMap(null));
+            markers = [];
+            
+            // Add markers for each donor
+            donorsToShow.forEach(donor => {
+                if (donor.latitude && donor.longitude) {
+                    const marker = new google.maps.Marker({
+                        position: { lat: parseFloat(donor.latitude), lng: parseFloat(donor.longitude) },
+                        map: map,
+                        title: donor.name,
+                        icon: {
+                            url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
+                        }
+                    });
+                    
+                    const infoWindow = new google.maps.InfoWindow({
+                        content: `
+                            <div style="padding: 10px;">
+                                <h3 style="margin: 0 0 5px 0; color: #C41E3A;">${donor.name}</h3>
+                                <p style="margin: 5px 0;"><strong>Blood Type:</strong> ${donor.bloodType}</p>
+                                <p style="margin: 5px 0;"><strong>Phone:</strong> ${donor.phone}</p>
+                                <p style="margin: 5px 0;"><strong>Location:</strong> ${donor.locality}, ${donor.city}</p>
+                                ${donor.distance ? `<p style="margin: 5px 0;"><strong>Distance:</strong> ${donor.distance.toFixed(1)} km</p>` : ''}
+                            </div>
+                        `
+                    });
+                    
+                    marker.addListener('click', () => {
+                        infoWindow.open(map, marker);
+                    });
+                    
+                    markers.push(marker);
+                }
+            });
+            
+            // Fit map to show all markers
+            if (markers.length > 0) {
+                const bounds = new google.maps.LatLngBounds();
+                markers.forEach(marker => bounds.extend(marker.getPosition()));
+                if (userLocation) {
+                    bounds.extend(userLocation);
+                }
+                map.fitBounds(bounds);
+            }
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const section = btn.dataset.section;
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(section).classList.add('active');
+                btn.classList.add('active');
+                
+                if (section === 'find-donors') {
+                    if (!map) {
+                        setTimeout(initMap, 100);
+                    }
+                    displayDonors();
+                    displayRequests();
+                } else if (section === 'home') {
+                    updateStats();
+                    displayUrgentRequests();
+                }
+            });
+        });
+
+        // Donor Registration
+        document.getElementById('donor-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const latitude = document.getElementById('donor-latitude').value;
+            const longitude = document.getElementById('donor-longitude').value;
+            
+            if (!latitude || !longitude) {
+                alert('Please click "Get Location" button to set your location on the map.');
+                return;
+            }
+            
+            const donor = {
+                id: Date.now(),
+                name: document.getElementById('donor-name').value,
+                age: document.getElementById('donor-age').value,
+                bloodType: document.getElementById('donor-blood').value,
+                phone: document.getElementById('donor-phone').value,
+                email: document.getElementById('donor-email').value,
+                locality: document.getElementById('donor-locality').value,
+                city: document.getElementById('donor-city').value,
+                pincode: document.getElementById('donor-pincode').value,
+                address: document.getElementById('donor-address').value,
+                latitude: latitude,
+                longitude: longitude,
+                notes: document.getElementById('donor-notes').value,
+                registeredDate: new Date().toLocaleDateString()
+            };
+
+            donors.push(donor);
+            localStorage.setItem('bloodDonors', JSON.stringify(donors));
+            
+            showAlert('donor-alert', 'Thank you for registering! You could save lives.', 'success');
+            document.getElementById('donor-form').reset();
+            updateStats();
+        });
+
+        // Blood Request
+        document.getElementById('request-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const request = {
+                id: Date.now(),
+                patientName: document.getElementById('patient-name').value,
+                patientAge: document.getElementById('patient-age').value,
+                bloodType: document.getElementById('required-blood').value,
+                units: document.getElementById('units-needed').value,
+                contactName: document.getElementById('contact-name').value,
+                contactPhone: document.getElementById('contact-phone').value,
+                hospital: document.getElementById('hospital-name').value,
+                locality: document.getElementById('hospital-locality').value,
+                urgency: document.getElementById('urgency').value,
+                requiredDate: document.getElementById('required-date').value,
+                notes: document.getElementById('request-notes').value,
+                requestDate: new Date().toLocaleDateString()
+            };
+
+            requests.push(request);
+            localStorage.setItem('bloodRequests', JSON.stringify(requests));
+            
+            showAlert('request-alert', 'Request submitted successfully! We will connect you with donors.', 'success');
+            document.getElementById('request-form').reset();
+            updateStats();
+        });
+
+        // Display Functions
+        function displayDonors(filtered = donors) {
+            const container = document.getElementById('donors-list');
+            
+            // Calculate distances if user location is available
+            if (userLocation) {
+                filtered = filtered.map(donor => {
+                    if (donor.latitude && donor.longitude) {
+                        donor.distance = calculateDistance(
+                            userLocation.lat,
+                            userLocation.lng,
+                            parseFloat(donor.latitude),
+                            parseFloat(donor.longitude)
+                        );
+                    }
+                    return donor;
+                });
+            }
+            
+            // Sort donors based on selected mode
+            if (sortMode === 'nearest' && userLocation) {
+                filtered.sort((a, b) => (a.distance || Infinity) - (b.distance || Infinity));
+            } else if (sortMode === 'bloodtype') {
+                filtered.sort((a, b) => a.bloodType.localeCompare(b.bloodType));
+            } else if (sortMode === 'recent') {
+                filtered.sort((a, b) => b.id - a.id);
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 2rem; color: #666;">No donors found matching your criteria.</p>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(donor => `
+                <div class="donor-card">
+                    <div class="blood-type">${donor.bloodType}</div>
+                    <div class="donor-info">
+                        <h3>${donor.name} ${donor.distance ? `<span class="distance-badge">📍 ${donor.distance.toFixed(1)} km away</span>` : ''}</h3>
+                        <div class="donor-details">
+                            <span>📍 ${donor.locality}, ${donor.city}</span>
+                            <span>📞 ${donor.phone}</span>
+                            <span>📅 Registered: ${donor.registeredDate}</span>
+                        </div>
+                    </div>
+                    <div class="status-badge status-available">Available</div>
+                </div>
+            `).join('');
+            
+            // Update map markers
+            updateMapMarkers(filtered);
+        }
+
+        function displayRequests(filtered = requests) {
+            const container = document.getElementById('requests-list');
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 2rem; color: #666;">No active blood requests.</p>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(req => `
+                <div class="request-card">
+                    <div class="blood-type">${req.bloodType}</div>
+                    <div class="request-info">
+                        <h3>${req.patientName} (${req.patientAge} years)</h3>
+                        <div class="request-details">
+                            <span>🏥 ${req.hospital}</span>
+                            <span>📍 ${req.locality}</span>
+                            <span>📞 ${req.contactName}: ${req.contactPhone}</span>
+                            <span>🩸 ${req.units} unit(s) needed</span>
+                            <span>📅 Required by: ${req.requiredDate}</span>
+                        </div>
+                    </div>
+                    <div class="status-badge ${req.urgency === 'critical' ? 'status-urgent' : 'status-available'}">
+                        ${req.urgency.toUpperCase()}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayUrgentRequests() {
+            const urgent = requests.filter(r => r.urgency === 'critical' || r.urgency === 'urgent').slice(0, 3);
+            const container = document.getElementById('urgent-requests');
+            
+            if (urgent.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 1rem; color: #666;">No urgent requests at the moment.</p>';
+                return;
+            }
+
+            container.innerHTML = urgent.map(req => `
+                <div class="request-card">
+                    <div class="blood-type">${req.bloodType}</div>
+                    <div class="request-info">
+                        <h3>${req.patientName} (${req.patientAge} years)</h3>
+                        <div class="request-details">
+                            <span>🏥 ${req.hospital}</span>
+                            <span>📍 ${req.locality}</span>
+                            <span>📞 ${req.contactName}: ${req.contactPhone}</span>
+                            <span>🩸 ${req.units} unit(s) needed</span>
+                        </div>
+                    </div>
+                    <div class="status-badge status-urgent">${req.urgency.toUpperCase()}</div>
+                </div>
+            `).join('');
+        }
+
+        // Search and Filter
+        function searchDonors() {
+            const bloodType = document.getElementById('search-blood-type').value;
+            const locality = document.getElementById('search-locality').value.toLowerCase();
+            
+            const filtered = donors.filter(donor => {
+                const matchBlood = !bloodType || donor.bloodType === bloodType;
+                const matchLocality = !locality || 
+                    donor.locality.toLowerCase().includes(locality) || 
+                    donor.city.toLowerCase().includes(locality);
+                return matchBlood && matchLocality;
+            });
+            
+            displayDonors(filtered);
+        }
+
+        function filterRequests() {
+            const bloodType = document.getElementById('filter-blood-type').value;
+            const urgency = document.getElementById('filter-urgency').value;
+            
+            const filtered = requests.filter(req => {
+                const matchBlood = !bloodType || req.bloodType === bloodType;
+                const matchUrgency = !urgency || req.urgency === urgency;
+                return matchBlood && matchUrgency;
+            });
+            
+            displayRequests(filtered);
+        }
+
+        // Utility Functions
+        function showAlert(elementId, message, type) {
+            const alertDiv = document.getElementById(elementId);
+            alertDiv.innerHTML = `
+                <div class="alert alert-${type}">
+                    ${type === 'success' ? '✓' : '⚠'} ${message}
+                </div>
+            `;
+            setTimeout(() => alertDiv.innerHTML = '', 5000);
+        }
+
+        function updateStats() {
+            document.getElementById('total-donors').textContent = donors.length;
+            document.getElementById('total-requests').textContent = requests.length;
+            document.getElementById('lives-saved').textContent = donors.length * 3;
+        }
+
+        // Initialize
+        updateStats();
+        displayUrgentRequests();
+    </script>
+</body>
+</html>
